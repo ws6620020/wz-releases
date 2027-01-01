@@ -1,0 +1,73 @@
+                return {"role": role, "pin_set": bool(ph), "pin_hash": ph}
+    except Exception:
+        pass
+    return {"role": "admin", "pin_set": False, "pin_hash": ""}
+
+
+def get_role_info() -> dict:
+    fp = role_file()
+    try:
+        mt = fp.stat().st_mtime_ns if fp.exists() else 0
+    except Exception:
+        mt = 0
+    with _LOCK:
+        if _ROLE_CACHE["mtime"] != mt:
+            raw = _read_role_file()
+            _ROLE_CACHE.update({"mtime": mt, "role": raw["role"], "pin_set": raw["pin_set"]})
+        return {"role": _ROLE_CACHE["role"], "pin_set": _ROLE_CACHE["pin_set"]}
+
+
+def _write_role_file(role: str, pin_hash: str | None = None) -> None:
+    existing = _read_role_file()
+    fp = role_file()
+    data = {
+        "role": role,
+        "pin_sha256": pin_hash if pin_hash is not None else (existing["pin_hash"] or None),
+        "updated_at": _dt.datetime.now().isoformat(timespec="seconds"),
+    }
+    tmp = fp.with_suffix(".json.tmp")
+    tmp.write_text(_json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(fp)
+
+
+def valid_pin(pin) -> bool:
+    return bool(_re.fullmatch(r"\d{4,8}", str(pin or "").strip()))
+
+
+def switch_role(target: str, pin=None, new_pin=None) -> dict:
+    target = str(target or "").strip()
+    if target not in ("admin", "operator"):
+        return {"ok": False, "error": "无效的模式参数"}
+    with _PIN_LOCK:
+        now = _time.time()
+        if _PIN_FAIL["locked_until"] > now:
+            wait_s = int(_PIN_FAIL["locked_until"] - now) + 1
+            return {"ok": False, "error": f"管理 PIN 连续输错次数过多，请 {wait_s} 秒后再试"}
+
+        cur = _read_role_file()
+        if target == cur["role"]:
+            return {"ok": True, "role": cur["role"], "pin_set": cur["pin_set"], "msg": "当前已是该模式"}
+
+        if target == "operator":
+            chosen = str(new_pin or pin or "").strip()
+            if chosen:
+                if not valid_pin(chosen):
+                    return {"ok": False, "error": "管理 PIN 须为 4~8 位纯数字（用于以后切回管理员）"}
+                _write_role_file("operator", _sha256_hex(chosen))
+            elif cur["pin_set"]:
+                _write_role_file("operator")
+            else:
+                return {
+                    "ok": False, "need_pin": True,
+                    "error": "首次开启操作员模式，请设置一个 4~8 位数字管理 PIN（以后切回管理员时需要输入）",
+                }
+            with _LOCK:
+                _ROLE_CACHE["mtime"] = -1
+            return {"ok": True, "role": "operator", "pin_set": True, "msg": "已切换为操作员模式，系统参数已锁定"}
+
+        # 切回管理员：校验 PIN
+        pin_str = str(pin or "").strip()
+        if not pin_str or not valid_pin(pin_str):
+            return {"ok": False, "need_pin": True, "error": "请输入管理 PIN 切回管理员模式"}
+        if _sha256_hex(pin_str) != cur["pin_hash"]:
+            _PIN_FAIL["count"] += 1
