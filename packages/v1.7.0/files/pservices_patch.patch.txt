@@ -1,0 +1,72 @@
+PATCHV1
+===OLD===
+            import sys as _sys_e
+            print(f"[services patch] 多机协同接管异常: {_cc_exc}", file=_sys_e.stderr)
+        return handler_cls
+
+
+===NEW===
+            import sys as _sys_e
+            print(f"[services patch] 多机协同接管异常: {_cc_exc}", file=_sys_e.stderr)
+        try:
+            # _ww_prod_hook_in_prepare：正规化权限/更新/诊断模块挂载（按程序目录自动定位，不写死盘符）
+            import importlib.util as _iu_pd
+            import os as _os_pd
+            import sys as _sys_pd
+            from pathlib import Path as _Path_pd
+            _pd_cands = [
+                _Path_pd(_sys_pd.executable).resolve().parent / "_internal" / "大区看板" / "ww_product_core.py",
+                _Path_pd.cwd() / "_internal" / "大区看板" / "ww_product_core.py",
+                _Path_pd(r"D:\雯助手\_internal\大区看板\ww_product_core.py"),
+            ]
+            _pd_file = next((_p for _p in _pd_cands if _p.is_file()), None)
+            if _pd_file is not None:
+                _spec_pd = _iu_pd.spec_from_file_location("ww_product_core", str(_pd_file))
+                _m_pd = _sys_pd.modules.get("ww_product_core")
+                if _m_pd is None:
+                    _m_pd = _iu_pd.module_from_spec(_spec_pd)
+                    _sys_pd.modules["ww_product_core"] = _m_pd
+                _m_pd.__file__ = str(_pd_file)
+                _spec_pd.loader.exec_module(_m_pd)
+                if hasattr(_m_pd, "install_on_class"):
+                    _m_pd.install_on_class(handler_cls)
+        except Exception as _pd_exc:
+            print(f"[services patch] 正规化模块挂载异常: {_pd_exc}", file=_sys_pd.stderr)
+        return handler_cls
+
+
+===END===
+===OLD===
+except Exception:
+    pass
+
+===NEW===
+except Exception:
+    pass
+
+
+# _ww_prod_boot_scan：对当前进程已存在的 Handler 类立即安装正规化包装
+try:
+    import importlib.util as _iu_pd2
+    import sys as _sys_pd2
+    from pathlib import Path as _Path_pd2
+    _pd_cands2 = [
+        _Path_pd2(_sys_pd2.executable).resolve().parent / "_internal" / "大区看板" / "ww_product_core.py",
+        _Path_pd2.cwd() / "_internal" / "大区看板" / "ww_product_core.py",
+        _Path_pd2(r"D:\雯助手\_internal\大区看板\ww_product_core.py"),
+    ]
+    _pd_file2 = next((_p for _p in _pd_cands2 if _p.is_file()), None)
+    if _pd_file2 is not None:
+        _spec_pd2 = _iu_pd2.spec_from_file_location("ww_product_core", str(_pd_file2))
+        _m_pd2 = _sys_pd2.modules.get("ww_product_core")
+        if _m_pd2 is None:
+            _m_pd2 = _iu_pd2.module_from_spec(_spec_pd2)
+            _sys_pd2.modules["ww_product_core"] = _m_pd2
+        _m_pd2.__file__ = str(_pd_file2)
+        _spec_pd2.loader.exec_module(_m_pd2)
+        if hasattr(_m_pd2, "install"):
+            _m_pd2.install()
+except Exception:
+    pass
+
+===END===

@@ -1,0 +1,62 @@
+{
+  "version": "1.7.0",
+  "published_at": "2027-01-02",
+  "notes": "1. 精简开屏动画，打开软件秒进主界面\n2. 新增管理员/操作员模式（PIN 保护），防止误改系统参数\n3. 新增一键导出脱敏诊断包与规范报错提示\n4. 内置在线检查更新，升级自动保留配置、密钥与经营数据",
+  "size": 87138,
+  "files_spec": [
+    {
+      "rel": "VERSION.txt",
+      "kind": "raw",
+      "sha256_lf": "2c1940937d13777dc0f2c5a890921ff13e98b91a9e9d443a42651d8d0d8b448d",
+      "urls": [
+        "https://cdn.jsdelivr.net/gh/ws6620020/wz-releases@main/packages/v1.7.0/files/VERSION.txt",
+        "https://raw.githubusercontent.com/ws6620020/wz-releases/main/packages/v1.7.0/files/VERSION.txt"
+      ]
+    },
+    {
+      "rel": "_internal/大区看板/ww_product_core.py",
+      "kind": "raw",
+      "sha256_lf": "7f0f2999e160a42a8cd505b8cd32bae1314ee06ede256c821611699477bb280b",
+      "urls": [
+        "https://cdn.jsdelivr.net/gh/ws6620020/wz-releases@main/packages/v1.7.0/files/ww_product_core.py",
+        "https://raw.githubusercontent.com/ws6620020/wz-releases/main/packages/v1.7.0/files/ww_product_core.py"
+      ]
+    },
+    {
+      "rel": "_internal/大区看板/ww_soft_update.py",
+      "kind": "raw",
+      "sha256_lf": "7f86ac0fa743b59b85677c08eec71f357d39491f7cd679a825ad61e6e8f8f397",
+      "urls": [
+        "https://cdn.jsdelivr.net/gh/ws6620020/wz-releases@main/packages/v1.7.0/files/ww_soft_update.py",
+        "https://raw.githubusercontent.com/ws6620020/wz-releases/main/packages/v1.7.0/files/ww_soft_update.py"
+      ]
+    },
+    {
+      "rel": "_internal/大区看板/ww_bundle_pkg.py",
+      "kind": "raw",
+      "sha256_lf": "d82474b12aed611a95a1220e7a1715a892ab4c5a33be578990ab45026bd53349",
+      "urls": [
+        "https://cdn.jsdelivr.net/gh/ws6620020/wz-releases@main/packages/v1.7.0/files/ww_bundle_pkg.py",
+        "https://raw.githubusercontent.com/ws6620020/wz-releases/main/packages/v1.7.0/files/ww_bundle_pkg.py"
+      ]
+    },
+    {
+      "rel": "_internal/shell/index.html",
+      "kind": "patch",
+      "sha256_lf": "650cb49cef611c83b108d22d54627a426ce885839b3e089c490b3e38f9681d9b",
+      "urls": [
+        "https://cdn.jsdelivr.net/gh/ws6620020/wz-releases@main/packages/v1.7.0/files/index_patch.patch.txt",
+        "https://raw.githubusercontent.com/ws6620020/wz-releases/main/packages/v1.7.0/files/index_patch.patch.txt"
+      ]
+    },
+    {
+      "rel": "_internal/大区看板/_patches/p_services.py",
+      "kind": "patch",
+      "sha256_lf": "2b1dfd3fb08a27fa6b269630c19db02df9fa6caaf59ee5dfa0773e35cdb3d793",
+      "urls": [
+        "https://cdn.jsdelivr.net/gh/ws6620020/wz-releases@main/packages/v1.7.0/files/pservices_patch.patch.txt",
+        "https://raw.githubusercontent.com/ws6620020/wz-releases/main/packages/v1.7.0/files/pservices_patch.patch.txt"
+      ]
+    }
+  ]
+}

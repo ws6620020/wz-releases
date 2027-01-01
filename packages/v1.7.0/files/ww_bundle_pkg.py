@@ -39,7 +39,7 @@ def bundle_b64_parts(files: dict, part_chars: int = 28000) -> list[str]:
 
 def parse_b64_bundle(b64_text: str) -> tuple[dict, str, str]:
     """解析 base64 分片拼接串，返回 ({相对路径: 字节}, 版本提示, b64串sha256)。"""
-    clean = "".join(ch for ch in str(b_re_text := b64_text or "") for ch in [ch] if ch.isalnum() or ch in "+/=")
+    clean = "".join(ch for ch in str(b64_text or "") if ch.isalnum() or ch in "+/=")
     b64_sha = hashlib.sha256(clean.encode("ascii")).hexdigest()
     comp = base64.b64decode(clean.encode("ascii"))
     raw = zlib.decompress(comp)

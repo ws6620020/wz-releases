@@ -1,0 +1,586 @@
+PATCHV1
+===OLD===
+.pd-send:disabled{opacity:.55;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+===NEW===
+.pd-send:disabled{opacity:.55;cursor:not-allowed}
+</style>
+<style id="wwp-no-boot-init">#boot{display:none!important}</style>
+</head>
+<body>
+
+===END===
+===OLD===
+              <div class="label"><b>看板服务</b><span id="dash-state">—</span></div>
+              <button class="btn" id="btn-restart">重启看板</button>
+            </div>
+          </div>
+
+===NEW===
+              <div class="label"><b>看板服务</b><span id="dash-state">—</span></div>
+              <button class="btn" id="btn-restart">重启看板</button>
+            </div>
+          </div>
+
+          <div class="card" id="prod-sys-card">
+            <h3>运行模式与软件更新</h3>
+            <div class="row">
+              <div class="label"><b>运行模式</b><span id="prod-role-desc">当前：管理员模式（可修改全部设置）</span></div>
+              <button class="btn" id="btn-prod-role">切换模式</button>
+            </div>
+            <div class="row">
+              <div class="label"><b>软件更新</b><span id="prod-upd-desc">检查云端新版本，更新自动保留配置与数据</span></div>
+              <button class="btn" id="btn-prod-check">检查更新</button>
+            </div>
+            <div class="row">
+              <div class="label"><b>运行诊断</b><span>遇到异常时导出日志（自动脱敏），便于远程排查</span></div>
+              <button class="btn" id="btn-prod-diag">导出诊断包</button>
+            </div>
+          </div>
+
+===END===
+===OLD===
+   重建 iframe 时带时间戳，避免 WebView 直接复用上一帧。 */
+function showBoot() {
+  let b = document.getElementById("boot");
+  if (!b) {
+    b = document.createElement("div");
+    b.id = "boot";
+    b.setAttribute("style", "position:fixed;top:0;left:0;right:0;bottom:0;background:#0b0718;z-index:10000");
+    document.body.insertBefore(b, document.body.firstChild);
+  } else if (b.shadowRoot) {
+    // 重播：shadowRoot 不能清空，换一个干净宿主
+    const nb = document.createElement("div");
+    nb.id = "boot";
+    nb.setAttribute("style", "position:fixed;top:0;left:0;right:0;bottom:0;background:#0b0718;z-index:10000");
+    b.parentNode.replaceChild(nb, b);
+  }
+  (window.__bootLog = window.__bootLog || []).push("show@" + Date.now());
+  _bootAnimDone = false;
+  _bootDataReady = true;   // 数据早在页面里了，这次只等动画
+  setTimeout(hideBoot, 9000);
+  // 动画直接跑在主页面里（Shadow DOM 隔离样式），不再用 iframe：
+  // WebView2 冷启动时 iframe 迟迟不渲染，动画会白播。
+  const s = document.createElement("script");
+  s.src = "boot_inline.js?t=" + Date.now();
+  document.body.appendChild(s);
+  // 动画这 6 秒别干等：把待处理数量和云端同步状态先探一遍，
+  // 等动画收起时红点已经亮着、该推的云端也已经推完。
+  setTimeout(() => {
+    try { if (window.__petPollTodo) window.__petPollTodo(); } catch (e) { /* 忽略 */ }
+    try { cloudAutoMaybe(); } catch (e) { /* 忽略 */ }
+  }, 1500);
+}
+window.wwReplayBoot = showBoot;
+
+===NEW===
+   重建 iframe 时带时间戳，避免 WebView 直接复用上一帧。 */
+function showBoot() {
+  // 开机动画已精简移除：打开软件直接进入主界面，保留原收尾流程（首屏数据加载、桌宠问候等）
+  try {
+    _bootAnimDone = true;
+    _bootDataReady = true;
+  } catch (e) { /* 忽略 */ }
+  hideBoot();
+}
+window.wwReplayBoot = showBoot;
+
+===END===
+===OLD===
+  // WebView2 加载页面早于窗口显示，动画要等窗口出来才开始，
+  // 12 秒会正好把 9 秒动画的后半截切掉。showBoot 里另有从动画开始算的兜底。
+  setTimeout(hideBoot, 12000);
+  const _b0 = document.getElementById("boot");
+  if (_b0) _b0.dataset.ran = "1";   // 自检标记：确认 boot() 真的跑到了
+
+===NEW===
+  // WebView2 加载页面早于窗口显示，动画要等窗口出来才开始，
+  // 12 秒会正好把 9 秒动画的后半截切掉。showBoot 里另有从动画开始算的兜底。
+  setTimeout(hideBoot, 2000);
+  const _b0 = document.getElementById("boot");
+  if (_b0) _b0.dataset.ran = "1";   // 自检标记：确认 boot() 真的跑到了
+
+===END===
+===OLD===
+  const want = (location.hash || "").replace("#", "");
+  if (want && document.querySelector(`.nav button[data-page="${want}"]`)) show(want);
+}
+
+
+===NEW===
+  const want = (location.hash || "").replace("#", "");
+  if (want && document.querySelector(`.nav button[data-page="${want}"]`)) show(want);
+  try { _bootAnimDone = true; _bootDataReady = true; hideBoot(); } catch (e) { /* 忽略 */ }
+}
+
+
+===END===
+===OLD===
+</script>
+
+</body>
+</html>
+
+===NEW===
+</script>
+
+
+<style id="ww-prod-modal-css">
+.wwp-mask{position:fixed;inset:0;background:rgba(24,16,42,.42);z-index:20000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);animation:wwpFade .16s ease-out}
+@keyframes wwpFade{from{opacity:0}to{opacity:1}}
+.wwp-box{width:430px;max-width:92vw;background:#fbf9ff;border:1px solid #e5defa;border-radius:16px;box-shadow:0 20px 60px rgba(62,38,130,.25);padding:22px 24px 20px;font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#2d2447;box-sizing:border-box}
+.wwp-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.wwp-badge{width:30px;height:30px;border-radius:9px;background:#efe8ff;color:#7a52e0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0}
+.wwp-title{font-size:16px;font-weight:700;color:#312359;margin:0}
+.wwp-body{font-size:13px;line-height:1.75;color:#544a72;white-space:pre-wrap;margin:0 0 14px 0}
+.wwp-input{width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid #d8ccf7;border-radius:10px;font-size:14px;outline:none;background:#fff;color:#2d2447;margin-bottom:10px;letter-spacing:2px}
+.wwp-input:focus{border-color:#8b63ec;box-shadow:0 0 0 3px rgba(139,99,236,.12)}
+.wwp-err{font-size:12px;color:#d64545;min-height:16px;margin-bottom:6px}
+.wwp-foot{display:flex;justify-content:flex-end;gap:10px;align-items:center;flex-wrap:wrap}
+.wwp-btn{padding:8px 16px;border-radius:9px;border:1px solid #ded4f7;background:#fff;color:#4b3d75;font-size:13px;cursor:pointer;transition:all .15s}
+.wwp-btn:hover{background:#f5f0ff;border-color:#c5b3f5}
+.wwp-btn.primary{background:#8b63ec;border-color:#8b63ec;color:#fff}
+.wwp-btn.primary:hover{background:#7a52e0}
+.wwp-btn.danger-text{color:#8b63ec;border-color:transparent;background:transparent;margin-right:auto;padding-left:0}
+.wwp-btn.danger-text:hover{background:transparent;text-decoration:underline}
+.wwp-notes{background:#f4efff;border:1px solid #e5dafb;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#4c3f73;margin-bottom:12px;line-height:1.7;max-height:180px;overflow:auto;white-space:pre-wrap}
+#prod-sys-card.wwp-flash{box-shadow:0 0 0 3px rgba(139,99,236,.32);transition:box-shadow .4s}
+</style>
+<script>
+(function initWwProductUI() {
+  if (window.__wwProdUIInit) return;
+  window.__wwProdUIInit = true;
+
+  let _pendingAfterError = null;
+  function postJSON(url, payload) {
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify(payload || {})
+    }).then(async r => {
+      let j = null;
+      try { j = await r.json(); } catch (e) { j = { ok: false, error: "服务返回格式异常（HTTP " + r.status + "）" }; }
+      return { status: r.status, json: j || {} };
+    });
+  }
+
+  function reportErr(kind, message, stack) {
+    try {
+      postJSON("/api/prod/error/report", {
+        kind: kind || "ui", page: (location.hash || "") + " " + (document.title || ""),
+        message: String(message || "").slice(0, 600), stack: String(stack || "").slice(0, 1500)
+      }).catch(() => {});
+    } catch (e) {}
+  }
+
+  // 统一淡紫弹窗组件
+  function openModal(opts) {
+    closeModal();
+    const mask = document.createElement("div");
+    mask.className = "wwp-mask";
+    mask.id = "wwp-modal-mask";
+    const notesHtml = opts.notes ? `<div class="wwp-notes">${escapeHtml(opts.notes)}</div>` : "";
+    const inputHtml = opts.input ? `<input class="wwp-input" id="wwp-input" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="${escapeHtml(opts.placeholder || '请输入 4~8 位数字 PIN')}">` : "";
+    mask.innerHTML = `
+      <div class="wwp-box" role="dialog" aria-modal="true">
+        <div class="wwp-head"><div class="wwp-badge">${escapeHtml(opts.icon || "i")}</div><h3 class="wwp-title">${escapeHtml(opts.title || "提示")}</h3></div>
+        ${notesHtml}
+        <p class="wwp-body">${escapeHtml(opts.body || "")}</p>
+        ${inputHtml}
+        <div class="wwp-err" id="wwp-err"></div>
+        <div class="wwp-foot">
+          ${opts.diag ? '<button class="wwp-btn danger-text" id="wwp-btn-diag">导出诊断日志包</button>' : ""}
+          ${opts.cancelText !== null ? `<button class="wwp-btn" id="wwp-cancel">${escapeHtml(opts.cancelText || "取消")}</button>` : ""}
+          <button class="wwp-btn primary" id="wwp-ok">${escapeHtml(opts.okText || "知道了")}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(mask);
+    const inputEl = mask.querySelector("#wwp-input");
+    const errEl = mask.querySelector("#wwp-err");
+    if (inputEl) setTimeout(() => inputEl.focus(), 60);
+    function setErr(msg) { errEl.textContent = msg || ""; }
+
+    mask.querySelector("#wwp-ok").addEventListener("click", async () => {
+      const val = inputEl ? inputEl.value.trim() : null;
+      if (opts.onOk) {
+        const okBtn = mask.querySelector("#wwp-ok");
+        const origText = okBtn.textContent;
+        okBtn.disabled = true; okBtn.textContent = "处理中…";
+        try {
+          const res = await opts.onOk(val, setErr);
+          if (res !== false && document.getElementById("wwp-modal-mask") === mask) closeModal();
+        } catch (e) {
+          setErr("操作未完成，请稍后重试");
+          reportErr("modal-action", e && e.message, e && e.stack);
+        } finally {
+          okBtn.disabled = false; okBtn.textContent = origText;
+        }
+      } else {
+        closeModal();
+      }
+    });
+    const cancelBtn = mask.querySelector("#wwp-cancel");
+    if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
+    if (opts.diag) {
+      mask.querySelector("#wwp-btn-diag").addEventListener("click", () => doExportDiag(true));
+    }
+    if (inputEl) {
+      inputEl.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") { ev.preventDefault(); mask.querySelector("#wwp-ok").click(); }
+      });
+    }
+    mask.addEventListener("mousedown", (ev) => {
+      if (ev.target === mask && opts.cancelText !== null && !opts.busyMask) closeModal();
+    });
+    document.addEventListener("keydown", _escCloseModal, true);
+    return { close: closeModal, setErr, mask };
+  }
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function _escCloseModal(ev) {
+    if (ev.key === "Escape") {
+      const mask = document.getElementById("wwp-modal-mask");
+      if (mask) {
+        ev.stopPropagation(); // 只关规范弹窗，不影响原页面 Esc 行为
+        closeModal();
+      }
+    }
+  }
+  function closeModal() {
+    const old = document.getElementById("wwp-modal-mask");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    document.removeEventListener("keydown", _escCloseModal, true);
+  }
+  window.__wwProdCloseModal = closeModal;
+
+  // 把英文堆栈/技术性报错转为用户能看懂的原因与建议
+  function friendlyError(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "操作没有完成，请稍后重试。";
+    if (/OPERATOR_LOCKED|操作员模式/.test(s)) return s;
+    if (/Traceback \(most recent call last\)|File \"/i.test(s)) {
+      const lines = s.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      const last = lines[lines.length - 1] || "";
+      if (/TimeoutError|timed out/i.test(last)) return "网络请求超时，后台服务响应较慢。\n请稍等片刻后重试，或先检查网络连接。";
+      if (/ConnectionRefusedError|WinError 10061|ConnectError/i.test(last)) return "本地服务暂时未就绪或连接被拒绝。\n请稍等几秒再试；若持续出现，可点击底部「导出诊断日志包」以便排查。";
+      if (/JSONDecodeError|Expecting value/i.test(last)) return "服务返回的数据格式异常。\n请刷新页面后重试；若仍出现请导出诊断日志。";
+      return "后台处理时遇到异常，本次修改未生效（您的原有配置与数据不受影响）。\n详细原因已自动记录，可点击下方「导出诊断日志包」发给我们排查。";
+    }
+    if (/Failed to fetch|NetworkError|ERR_NETWORK|Load failed/i.test(s)) {
+      return "与本地服务的连接中断了。\n请确认软件主窗口还在运行（或稍等 5 秒服务自动恢复），再重新操作一次。";
+    }
+    // 英文长句压缩成中文友好提示（保留关键中文行）
+    const cnLines = s.split(/\r?\n/).filter(l => /[一-龥]/.test(l));
+    if (cnLines.length > 0) return cnLines.slice(0, 3).join("\n").slice(0, 300);
+    return "操作未能完成，本次修改没有生效。\n请稍后重试；若反复出现，请导出诊断日志包以便定位。";
+  }
+
+  function showFriendlyError(raw, title) {
+    openModal({
+      icon: "!",
+      title: title || "操作未完成",
+      body: friendlyError(raw),
+      okText: "知道了",
+      cancelText: "关闭",
+      diag: true
+    });
+  }
+  window.wwShowFriendlyError = showFriendlyError;
+
+  // 权限角色状态与 UI 同步
+  let _prodInfo = { role: "admin", pin_set: false, version: "1.6.3" };
+  let _hasNewVer = false;
+  let _lastUpdCheck = null;
+  let _lastLockedModalAt = 0;
+  let _lastUserAct = 0;
+  document.addEventListener("click", () => { _lastUserAct = Date.now(); }, true);
+  document.addEventListener("keydown", () => { _lastUserAct = Date.now(); }, true);
+
+  async function refreshProdInfo() {
+    try {
+      const r = await fetch("/api/prod/info", { credentials: "same-origin", cache: "no-store" });
+      if (!r.ok) return;
+      const j = await r.json();
+      if (j && j.ok) {
+        _prodInfo = j;
+        renderRoleDesc();
+      }
+    } catch (e) {}
+  }
+  function renderRoleDesc() {
+    const el = document.getElementById("prod-role-desc");
+    if (!el) return;
+    if (_prodInfo.role === "operator") {
+      el.textContent = "当前：操作员模式（改价/看板可用，系统参数已锁定）";
+    } else {
+      el.textContent = "当前：管理员模式（可修改全部设置与系统参数）";
+    }
+    const udesc = document.getElementById("prod-upd-desc");
+    if (udesc && !_hasNewVer && _lastUpdCheck === null) {
+      udesc.textContent = `当前版本 v${_prodInfo.version} · 更新自动保留配置与数据`;
+    }
+  }
+
+  function jumpToSystemCard() {
+    try {
+      const btn = document.querySelector('.nav button[data-page="setting"]');
+      if (btn) btn.click();
+      if (typeof show === "function") { try { show("setting"); } catch (e) {} }
+    } catch (e) {}
+    setTimeout(() => {
+      const c = document.getElementById("prod-sys-card");
+      if (c) {
+        c.scrollIntoView({ behavior: "smooth", block: "center" });
+        c.classList.add("wwp-flash");
+        setTimeout(() => c.classList.remove("wwp-flash"), 1800);
+      }
+    }, 120);
+  }
+
+  // 拦截响应：仅对「权限锁定 403」与「保存配置失败 500」弹规范提示，后台轮询报错一律不弹窗刷屏
+  const _origFetch = window.fetch.bind(window);
+  window.fetch = async function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const method = ((init && init.method) || (typeof input === "object" && input && input.method) || "GET").toUpperCase();
+    try {
+      const resp = await _origFetch(input, init);
+      if (method === "POST" && !String(url).startsWith("/api/prod/")) {
+        if (resp.status === 403 || (resp.status >= 500 && String(url).endsWith("/api/config"))) {
+          resp.clone().json().then(j => {
+            if (j && (j.code === "OPERATOR_LOCKED" || j.code === "NEED_ADMIN_FOR_UPDATE")) {
+              const now = Date.now();
+              if (now - _lastLockedModalAt > 2500) {
+                _lastLockedModalAt = now;
+                reportErr("permission", j.error || "OPERATOR_LOCKED", "");
+                openModal({
+                  icon: "🔒", title: "需要管理员权限", body: friendlyError(j.error),
+                  okText: "前往切换管理员", cancelText: "暂不切换",
+                  onOk: async () => { jumpToSystemCard(); return true; }
+                });
+              }
+            } else if (resp.status >= 500 && String(url).endsWith("/api/config")) {
+              const msg = (j && (j.error || j.msg)) || "HTTP 500";
+              reportErr("save-fail", String(url) + ": " + msg, (j && j.stack) || "");
+              showFriendlyError(msg, "设置保存未生效");
+            }
+          }).catch(() => {});
+        }
+      }
+      return resp;
+    } catch (err) {
+      throw err;
+    }
+  };
+
+  // 捕获未处理异常（过滤常见无害噪音），弹规范提示并自动记录
+  let lastUnhandledAt = 0;
+  function lightNotice(msg) {
+    let box = document.getElementById("wwp-light-toast");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "wwp-light-toast";
+      box.style.cssText = "position:fixed;right:22px;bottom:52px;z-index:19999;background:#fbf9ff;border:1px solid #dfd4fb;color:#52447a;padding:9px 15px;border-radius:10px;font-size:12.5px;box-shadow:0 8px 24px rgba(74,48,140,.16);pointer-events:none;transition:opacity .25s;opacity:0";
+      document.body.appendChild(box);
+    }
+    box.textContent = msg;
+    box.style.opacity = "1";
+    clearTimeout(lightNotice._t);
+    lightNotice._t = setTimeout(() => { box.style.opacity = "0"; }, 3200);
+  }
+  window.addEventListener("unhandledrejection", (ev) => {
+    const msg = (ev.reason && (ev.reason.message || String(ev.reason))) || "";
+    if (/ResizeObserver|AbortError|favicon/i.test(msg)) return;
+    reportErr("unhandledrejection", msg, ev.reason && ev.reason.stack);
+    // 只有用户刚点击操作（4秒内）才弹模态窗；后台轮询/自动任务异常只记日志并给轻提示，绝不打断改价
+    const inUserAction = Date.now() - _lastUserAct < 4000;
+    if (inUserAction) {
+      const now = Date.now();
+      if (now - lastUnhandledAt > 5000 && document.visibilityState === "visible") {
+        lastUnhandledAt = now;
+        showFriendlyError(msg, "操作未完成");
+      }
+    } else if (/TimeoutError|TypeError|ReferenceError|HTTP 5/i.test(msg)) {
+      lightNotice("后台一项自动任务未完成，已自动记入诊断日志");
+    }
+  });
+
+  // 按钮事件绑定
+  function bindButtons() {
+    const btnRole = document.getElementById("btn-prod-role");
+    const btnCheck = document.getElementById("btn-prod-check");
+    const btnDiag = document.getElementById("btn-prod-diag");
+    if (btnRole && !btnRole.__bound) {
+      btnRole.__bound = true;
+      btnRole.addEventListener("click", () => {
+        if (_prodInfo.role === "admin") {
+          openModal({
+            icon: "i", title: "切换到操作员模式",
+            body: "操作员模式下可正常改价、查订单、看经营看板；\n系统参数、接口密钥与后台设置将被锁定，防止误改。\n\n首次切换需设置一个 4~8 位数字管理 PIN（切回管理员时验证）。",
+            okText: "下一步", cancelText: "取消",
+            onOk: async () => {
+              const r = await postJSON("/api/prod/role", { target: "operator" });
+              if (r.json && r.json.ok) {
+                await refreshProdInfo();
+                openModal({ icon: "✓", title: "已切换", body: r.json.msg || "已进入操作员模式", cancelText: null });
+                return true;
+              }
+              if (r.json && r.json.need_pin) {
+                openModal({
+                  icon: "i", title: "设置管理 PIN",
+                  body: "请设置一个 4~8 位数字管理 PIN（仅本机保存加密摘要，不写入配置接口）。",
+                  input: true, placeholder: "输入 4~8 位数字 PIN",
+                  okText: "确认开启操作员", cancelText: "取消",
+                  onOk: async (pin, setErr) => {
+                    if (!/^\d{4,8}$/.test(pin || "")) { setErr("请输入 4~8 位纯数字 PIN"); return false; }
+                    const r2 = await postJSON("/api/prod/role", { target: "operator", pin });
+                    if (r2.json && r2.json.ok) {
+                      await refreshProdInfo();
+                      openModal({ icon: "✓", title: "已切换", body: r2.json.msg, cancelText: null });
+                      return true;
+                    }
+                    setErr((r2.json && r2.json.error) || "设置失败，请重试");
+                    return false;
+                  }
+                });
+                return true;
+              }
+              setErrSafe((r.json && r.json.error) || "切换失败");
+              return false;
+            }
+          });
+        } else {
+          openModal({
+            icon: "🔒", title: "切回管理员模式",
+            body: "请输入管理 PIN 解锁系统参数与后台设置：",
+            input: true, okText: "验证并解锁", cancelText: "取消",
+            onOk: async (pin, setErr) => {
+              const r = await postJSON("/api/prod/role", { target: "admin", pin });
+              if (r.json && r.json.ok) {
+                await refreshProdInfo();
+                return true;
+              }
+              setErr((r.json && r.json.error) || "PIN 不正确");
+              reportErr("role", (r.json && r.json.error) || "PIN error", "");
+              return false;
+            }
+          });
+        }
+      });
+    }
+
+    if (btnCheck && !btnCheck.__bound) {
+      btnCheck.__bound = true;
+      btnCheck.addEventListener("click", async () => {
+        if (_hasNewVer) { confirmApplyUpdate(); return; }
+        btnCheck.disabled = true;
+        const oldTxt = btnCheck.textContent;
+        btnCheck.textContent = "正在检查…";
+        try {
+          const r = await postJSON("/api/prod/update/check", {});
+          _lastUpdCheck = r.json;
+          const udesc = document.getElementById("prod-upd-desc");
+          if (r.json && r.json.ok) {
+            if (r.json.has_update) {
+              _hasNewVer = true;
+              if (udesc) udesc.textContent = `当前 v${r.json.current} → 发现新版本 v${r.json.latest}`;
+              btnCheck.textContent = "立即更新";
+              btnCheck.classList.add("primary");
+              confirmApplyUpdate(true);
+            } else {
+              _hasNewVer = false;
+              if (udesc) udesc.textContent = `当前版本 v${r.json.current} · 已是最新版本`;
+              btnCheck.textContent = "检查更新";
+              btnCheck.classList.remove("primary");
+            }
+          } else {
+            if (udesc) udesc.textContent = (r.json && r.json.error) || "暂未获取到云端更新信息";
+            btnCheck.textContent = oldTxt;
+            openModal({
+              icon: "i", title: "暂未获取到云端更新",
+              body: (r.json && r.json.error ? r.json.error + "\n\n" : "") + "不影响软件正常使用。若公司统一部署更新包，可直接安装新版安装包完成升级。",
+              okText: "知道了", cancelText: null
+            });
+          }
+        } catch (e) {
+          reportErr("update-check", e && e.message, e && e.stack);
+          btnCheck.textContent = oldTxt;
+          showFriendlyError("网络连接异常：Failed to fetch", "检查更新未完成");
+        } finally {
+          btnCheck.disabled = false;
+        }
+      });
+    }
+
+    if (btnDiag && !btnDiag.__bound) {
+      btnDiag.__bound = true;
+      btnDiag.addEventListener("click", () => doExportDiag(false));
+    }
+  }
+
+  function setErrSafe(msg) {
+    const e = document.getElementById("wwp-err");
+    if (e) e.textContent = msg;
+  }
+
+  async function doExportDiag(fromModal) {
+    try {
+      const r = await postJSON("/api/prod/diagnostics/export", { open_folder: true });
+      if (r.json && r.json.ok) {
+        if (!fromModal) {
+          openModal({ icon: "✓", title: "诊断包已生成", body: `文件：${r.json.filename}\n已为您打开所在文件夹，直接把这个 zip 发给我们即可（密钥、密码已自动打码脱敏）。`, okText: "好的", cancelText: null });
+        }
+      } else {
+        showFriendlyError((r.json && r.json.error) || "", "诊断包生成失败");
+      }
+    } catch (e) {
+      reportErr("diag-export", e && e.message, e && e.stack);
+      showFriendlyError("Failed to fetch", "诊断包生成失败");
+    }
+  }
+
+  function confirmApplyUpdate(autoOpened) {
+    const info = _lastUpdCheck || {};
+    openModal({
+      icon: "↑", title: `发现新版本 v${info.latest || ""}`,
+      body: "升级过程将自动备份旧版本文件，绝不覆盖经营数据库、密钥和账号配置。升级完成后软件自动重启（约 5~10 秒）。",
+      notes: (info.notes ? "本次更新内容：\n" + info.notes : "") + (info.package_size ? `\n\n升级包大小：${(info.package_size / 1024).toFixed(0)} KB` : ""),
+      okText: "立即更新并重启", cancelText: "稍后再说",
+      onOk: async (val, setErr) => {
+        setErr("正在下载并校验升级包，请稍候（期间请勿重复点击）…");
+        const r = await postJSON("/api/prod/update/apply", { confirm: true });
+        if (r.json && r.json.ok && r.json.restarting) {
+          closeModal();
+          openModal({
+            icon: "✓", title: "更新校验通过", body: r.json.message || "软件正在重启升级，请稍候…", okText: "好的", cancelText: null
+          });
+          setTimeout(() => { try { location.reload(); } catch (e) {} }, 12000);
+          return true;
+        }
+        setErr((r.json && r.json.error) || "更新未完成");
+        reportErr("update-apply", (r.json && r.json.error) || "unknown", "");
+        return false;
+      }
+    });
+  }
+
+  // 初始化：立即刷新一次角色与版本，并每 10 秒同步一次外部角色变更（不打扰用户）
+  refreshProdInfo();
+  setInterval(refreshProdInfo, 10000);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindButtons);
+  } else {
+    bindButtons();
+  }
+  setTimeout(bindButtons, 1500);
+})();
+</script>
+
+</body>
+</html>
+
+===END===
